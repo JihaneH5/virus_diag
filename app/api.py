@@ -11,8 +11,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app.clinical_predictor import ClinicalPredictor  # noqa: E402
-from pipeline.trainer import Trainer  # noqa: E402
+from app.clinical_predictor import ClinicalPredictor
+from pipeline.trainer import Trainer
 
 MODEL_PATH = os.path.join("models", "neural_network.pkl")
 
@@ -47,7 +47,7 @@ def make_handler(predictor):
                 prob = predictor.probability(data)
                 self._send(200, {"diagnosis": predictor.diagnose(data),
                                  "probability": round(prob, 4)})
-            except Exception as exc:  # invalid JSON, bad values...
+            except (ValueError, TypeError, KeyError) as exc:
                 self._send(400, {"error": str(exc)})
 
         def log_message(self, *args):

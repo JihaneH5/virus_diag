@@ -1,11 +1,11 @@
 from utils.metrics import (
-    confusion_matrix,
     accuracy,
+    confusion_matrix,
+    f1_score,
     precision,
     recall,
+    roc_auc,
     specificity,
-    f1_score,
-    roc_auc
 )
 
 

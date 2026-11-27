@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app.api import load_predictor  # noqa: E402
+from app.api import load_predictor
 
 QUESTIONS = [
     ("age", "Age (years)"),

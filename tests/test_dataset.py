@@ -1,6 +1,6 @@
 import numpy as np
 
-from core.dataset import Dataset, FEATURES, generate_fictive_data
+from core.dataset import FEATURES, Dataset, generate_fictive_data
 
 
 def test_generate_fictive_data():

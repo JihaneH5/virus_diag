@@ -3,7 +3,7 @@ from app.clinical_predictor import ClinicalPredictor
 from core.dataset import Dataset
 from core.logistic_regression import LogisticRegression
 from core.neural_network import NeuralNetwork
-from core.optimizer import Adam, SGD
+from core.optimizer import SGD, Adam
 from pipeline.evaluator import Evaluator
 from pipeline.trainer import Trainer
 from utils.preprocessing import Preprocessor, train_test_split

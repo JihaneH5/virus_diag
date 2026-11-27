@@ -1,7 +1,7 @@
 """Logistic regression written from scratch with numpy."""
 import numpy as np
 
-from core.model import BaseModel, sigmoid, binary_cross_entropy
+from core.model import BaseModel, binary_cross_entropy, sigmoid
 from core.optimizer import SGD
 
 
