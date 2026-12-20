@@ -1,12 +1,20 @@
-"""Optimizers: update a list of parameter arrays in place from their gradients."""
+"""Optimizers (Strategy pattern): update a list of parameter arrays in place
+from their gradients. A model only knows the `Optimizer` interface, so SGD and
+Adam are interchangeable."""
+from abc import ABC, abstractmethod
+
 import numpy as np
 
+from core.registry import OPTIMIZERS
 
-class Optimizer:
+
+class Optimizer(ABC):
+    @abstractmethod
     def step(self, params, grads):
-        raise NotImplementedError
+        """Update `params` in place using `grads`."""
 
 
+@OPTIMIZERS.register("sgd")
 class SGD(Optimizer):
     def __init__(self, lr=0.1, momentum=0.9):
         self.lr = lr
@@ -22,6 +30,7 @@ class SGD(Optimizer):
             p += v
 
 
+@OPTIMIZERS.register("adam")
 class Adam(Optimizer):
     def __init__(self, lr=0.01, beta1=0.9, beta2=0.999, eps=1e-8):
         self.lr, self.beta1, self.beta2, self.eps = lr, beta1, beta2, eps

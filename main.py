@@ -1,9 +1,12 @@
-"""Full pipeline: data -> preprocessing -> training -> evaluation -> saved models -> diagnosis."""
+"""Full pipeline: data -> preprocessing -> training -> evaluation -> saved models -> diagnosis.
+
+Models and optimizers are built by the Factory from config.py."""
+import os
+
+import config
 from app.clinical_predictor import ClinicalPredictor
 from core.dataset import Dataset
-from core.logistic_regression import LogisticRegression
-from core.neural_network import NeuralNetwork
-from core.optimizer import Adam, SGD
+from core.factory import create_model
 from pipeline.evaluator import Evaluator
 from pipeline.trainer import Trainer
 from utils.preprocessing import Preprocessor, train_test_split
@@ -11,19 +14,18 @@ from utils.preprocessing import Preprocessor, train_test_split
 
 def main():
     # 1. Data (the CSV is created with fictitious patients if it does not exist)
-    dataset = Dataset("data/patient_data.csv")
+    dataset = Dataset(config.DATA_PATH)
     X, y = dataset.load()
     print(f"Dataset: {len(dataset)} patients, {X.shape[1]} features, "
           f"{y.mean():.0%} infected")
 
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, seed=42)
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=config.TEST_SIZE, seed=config.SEED)
     print(f"Train: {len(X_train)} | Test: {len(X_test)}")
 
-    # 2. Two interchangeable models
-    models = {
-        "logistic_regression": LogisticRegression(optimizer=SGD(lr=0.1), epochs=200),
-        "neural_network": NeuralNetwork(hidden=16, optimizer=Adam(lr=0.01), epochs=150),
-    }
+    # 2. Interchangeable models, created by the Factory from the configuration
+    models = {name: create_model(name, **params)
+              for name, params in config.MODEL_CONFIGS.items()}
 
     # 3. Train -> evaluate -> save each one
     for name, model in models.items():
@@ -34,12 +36,13 @@ def main():
         results = Evaluator(model, trainer.preprocessor).evaluate(X_test, y_test)
         Evaluator.report(name, results)
 
-        path = trainer.save("models", name)
+        path = trainer.save(config.MODELS_DIR, name)
         print(f"  saved -> {path}")
 
     # 4. Diagnose with a saved model, without any training code
     print("\n--- Diagnosis with ClinicalPredictor ---")
-    model, preprocessor = Trainer.load("models/neural_network.pkl")
+    model, preprocessor = Trainer.load(
+        os.path.join(config.MODELS_DIR, f"{config.DEPLOYED_MODEL}.pkl"))
     predictor = ClinicalPredictor(model, preprocessor)
 
     sick = {"age": 52, "temperature": 39.1, "cough": 1, "fatigue": 1, "loss_smell": 1,

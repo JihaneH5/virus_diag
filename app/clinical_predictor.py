@@ -4,10 +4,7 @@ It works with ANY model that has a predict() method (duck typing / polymorphism)
 and knows nothing about training."""
 import numpy as np
 
-FEATURES = [
-    "age", "temperature", "cough", "fatigue", "loss_smell",
-    "contact", "oxygen_saturation", "heart_rate", "wbc_count", "crp",
-]
+from core.dataset import FEATURES  # single source of truth for the feature order
 
 
 class ClinicalPredictor:
